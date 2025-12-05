@@ -24,6 +24,7 @@ void hanoi(list* top1, list* top2, list* top3, int movbefore){
         return;
     }
 
+    *moves++;
     int thismov;
     if(movbefore != 1){
 
@@ -35,7 +36,7 @@ void hanoi(list* top1, list* top2, list* top3, int movbefore){
 
     }
 
-    hanoi(top1, top2, top3, thismov);
+    hanoi(top1, top2, top3, thismov, moves, rep);
     return;
 }
 

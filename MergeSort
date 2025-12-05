@@ -1,0 +1,135 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <time.h>
+
+void merge(int* arr, int left, int mid, int right, int* temp);
+void mergeS(int* arr, int left, int right, int* temp){
+    if(right - left >= 1){
+        int mid = left + (right - left) /2;
+        mergeS(arr, left, mid, temp);
+        mergeS(arr, mid + 1, right, temp);
+        merge(arr, left, mid, right, temp);
+    }
+}
+
+void merge(int* arr, int left, int mid, int right, int* temp){
+    int *lft = arr+left, *rgt = arr+ mid + 1, *tmp = temp + left;
+
+    while(lft <=  arr + mid && rgt <= arr + right){
+        if(*lft <= *rgt){
+            *tmp++ = *lft++;
+        }else{
+            *tmp++ = *rgt++;
+        }
+    }
+
+    while(lft <=  arr + mid)*tmp++ = *lft++;
+    while(rgt <= arr + right)*tmp++ = *rgt++;
+
+    for (int i = left; i <= right; i++){
+        *(arr + i) = *(temp + i);
+    }
+}
+
+void mergeSort(int* arr, int size){
+    int* temp = (int*)malloc(sizeof(int)*size);
+    mergeS(arr, 0, size - 1, temp);
+    free(temp);
+}
+
+void printArr(int* arr, int size){
+    for(int i = 0; i < size; i++){
+        printf("%d ", arr[i]);
+    }
+    printf("\b");
+}
+
+
+int binser(int* arr, int size, int target){
+    int left = 0, right = size-1, mid;
+
+    while(left <= right){
+        mid = left + (right - left)/2;
+        if(arr[mid] == target)return mid;
+        else if(arr[mid] > target){
+            right = mid-1;
+        }else{
+            left = mid+1;
+        }
+    }
+    return -1;
+}
+
+
+
+void swapInt(int* a, int* b){
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+//사용시 right에 -1해야함
+void qS(int*arr, int left, int right){
+    if(left >= right)return;
+    int pi, i, j;
+    pi = *(arr+left);
+    i= left+1;  //i는 올라가고
+    j= right;   //j는 내려감
+
+    while(1){
+        while(arr[i] <= pi && i < right)i++;
+        while(arr[j] >= pi && j > left)j--;
+        if(i>=j)break;
+        swapInt(arr+i,arr+j);
+    }
+    swapInt(arr+left, arr+j);
+    qS(arr, left, j-1);
+    qS(arr, j+1, right);
+}
+
+void quickSort(int*arr, int size){
+    qS(arr, 0, size -1);
+}
+
+/**/
+void merge(int*arr, int left, int mid, int right, int* temp){
+    int i = left, j = mid+1, *tmp = temp + left;
+    while(i <= mid && j <= right){
+        if(arr[i] <= arr[j]){
+            *tmp++ = arr[i];
+            i++;
+        }else{
+            *tmp++ = arr[j];
+            j++;
+        }
+    }
+    while(i <= mid){
+        *tmp++ = arr[i];
+        i++;
+    }
+    while(j <= right){
+        *tmp++ = arr[j];
+        j++;
+    }
+    for(int k = left; k <= right; k++)arr[k] = temp[k];
+}
+
+void mSort(int* arr, int left, int right, int* temp){
+    if(left >= right)return;
+    int mid = left + (right-left)/2;
+    mSort(arr, left, mid, temp);
+    mSort(arr, mid+1, right, temp);
+    merge(arr, left, mid, right, temp);
+}
+
+void mergeSort(int* arr, int size){
+    int* temp = (int*)malloc(size*sizeof(int));
+    mSort(arr, 0, size-1, temp);
+    free(temp);
+}
+
+void printArr(int* arr, int size){
+    for(int i = 0; i < size; i++)printf("%d, ", arr[i]);
+}
+
